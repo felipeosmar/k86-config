@@ -1,0 +1,600 @@
+{
+  "version": 1,
+  "values": [
+    {
+      "name": "vendor id",
+      "group": "device",
+      "value": "0x3151",
+      "source": "index.b078bf5f.js device list id 1168"
+    },
+    {
+      "name": "product id (yc3121 K86)",
+      "group": "device",
+      "value": "0x4015",
+      "source": "index.b078bf5f.js device list id 1168; lsusb on the person's keyboard"
+    },
+    {
+      "name": "device id reply",
+      "group": "device",
+      "value": 1168,
+      "source": "iA.getCommonDeviceId cmd 0x8F; real reply 0x0490"
+    },
+    {
+      "name": "hid usage page",
+      "group": "transport",
+      "value": "0xFFFF",
+      "source": "index.b078bf5f.js $_ filter usage_page 65535 usage 2"
+    },
+    {
+      "name": "feature report size",
+      "group": "transport",
+      "value": 64,
+      "unit": "bytes",
+      "source": "GT.FEATURE_REPORT_SIZE = 64"
+    },
+    {
+      "name": "checksum bit7",
+      "group": "transport",
+      "value": "byte7 = 255 - sum(byte0..6)",
+      "source": "iA.sendFeature"
+    },
+    {
+      "name": "checksum bit8",
+      "group": "transport",
+      "value": "byte8 = 255 - sum(byte0..7)",
+      "source": "iA.sendFeature"
+    },
+    {
+      "name": "delay before send/read",
+      "group": "transport",
+      "value": 10,
+      "unit": "ms",
+      "source": "iA.sendMsg/readMsg default r=10"
+    },
+    {
+      "name": "delay after write",
+      "group": "transport",
+      "value": 500,
+      "unit": "ms",
+      "source": "K.defaultVendorSleepTime = 500"
+    },
+    {
+      "name": "delay after reset",
+      "group": "transport",
+      "value": 4000,
+      "unit": "ms",
+      "source": "K.reset vendorSleep(1e3*4)"
+    },
+    {
+      "name": "profiles",
+      "group": "profiles",
+      "value": 3,
+      "source": "device list layer:3"
+    },
+    {
+      "name": "cmd set profile",
+      "group": "profiles",
+      "value": 5,
+      "source": "K.FEA_CMD_SET_PROFILE"
+    },
+    {
+      "name": "cmd get profile",
+      "group": "profiles",
+      "value": 133,
+      "source": "K.FEA_CMD_GET_PROFILE"
+    },
+    {
+      "name": "cmd set led",
+      "group": "lighting",
+      "value": 7,
+      "source": "H.FEA_CMD_SET_LEDPARAM"
+    },
+    {
+      "name": "cmd get led",
+      "group": "lighting",
+      "value": 135,
+      "source": "H.FEA_CMD_GET_LEDPARAM"
+    },
+    {
+      "name": "led max speed constant",
+      "group": "lighting",
+      "value": 5,
+      "source": "K.MAXSPEED (byte = 5 - speed)"
+    },
+    {
+      "name": "led brightness max",
+      "group": "lighting",
+      "value": 4,
+      "source": "lightLayout Be maxValue 4"
+    },
+    {
+      "name": "led speed max",
+      "group": "lighting",
+      "value": 4,
+      "source": "lightLayout Be maxSpeed 4"
+    },
+    {
+      "name": "led mode colorful",
+      "group": "lighting",
+      "value": 8,
+      "source": "X.DAZZLE"
+    },
+    {
+      "name": "led mode single color",
+      "group": "lighting",
+      "value": 7,
+      "source": "X.NORMAL"
+    },
+    {
+      "name": "white sent as",
+      "group": "lighting",
+      "value": "0xFAFFFA",
+      "source": "H.setLightSetting 16777215 -> 16449530"
+    },
+    {
+      "name": "user picture patterns",
+      "group": "lighting",
+      "value": 3,
+      "source": "lightLayout Be LightUserPicture options"
+    },
+    {
+      "name": "cmd set per-key colors",
+      "group": "lighting",
+      "value": 12,
+      "source": "K.FEA_CMD_SET_USERPIC"
+    },
+    {
+      "name": "cmd get per-key colors",
+      "group": "lighting",
+      "value": 140,
+      "source": "K.FEA_CMD_GET_USERPIC"
+    },
+    {
+      "name": "cmd set key matrix",
+      "group": "keys",
+      "value": 9,
+      "source": "K.FEA_CMD_SET_KEYMATRIX"
+    },
+    {
+      "name": "cmd get key matrix",
+      "group": "keys",
+      "value": 137,
+      "source": "K.FEA_CMD_GET_KEYMATRIX"
+    },
+    {
+      "name": "cmd set fn matrix",
+      "group": "keys",
+      "value": 16,
+      "source": "K.FEA_CMD_SET_FN"
+    },
+    {
+      "name": "cmd get fn matrix",
+      "group": "keys",
+      "value": 144,
+      "source": "K.FEA_CMD_GET_FN"
+    },
+    {
+      "name": "matrix positions",
+      "group": "keys",
+      "value": 128,
+      "source": "Yc3121_sg8967_3m_soc.defaultMatrix length 512 / 4"
+    },
+    {
+      "name": "cmd set macro",
+      "group": "macros",
+      "value": 22,
+      "source": "H.FEA_CMD_SET_MACRO"
+    },
+    {
+      "name": "cmd get macro",
+      "group": "macros",
+      "value": 139,
+      "source": "K.FEA_CMD_GET_MACRO"
+    },
+    {
+      "name": "macro buffer",
+      "group": "macros",
+      "value": 256,
+      "unit": "bytes",
+      "source": "K.setMacro new Uint8Array(256)"
+    },
+    {
+      "name": "max macros",
+      "group": "macros",
+      "value": 50,
+      "source": "maxMacro = 50"
+    },
+    {
+      "name": "cmd set debounce",
+      "group": "advanced",
+      "value": 17,
+      "source": "K.FEA_CMD_SET_DEBOUNCE"
+    },
+    {
+      "name": "cmd get debounce",
+      "group": "advanced",
+      "value": 145,
+      "source": "K.FEA_CMD_GET_DEBOUNCE"
+    },
+    {
+      "name": "debounce range",
+      "group": "advanced",
+      "value": "1..10",
+      "source": "UI deBounceUI default min 1 max 10"
+    },
+    {
+      "name": "cmd set sleep",
+      "group": "advanced",
+      "value": 18,
+      "source": "X.FEA_CMD_SET_SLEEPTIME"
+    },
+    {
+      "name": "cmd get sleep",
+      "group": "advanced",
+      "value": 146,
+      "source": "X.FEA_CMD_GET_SLEEPTIME"
+    },
+    {
+      "name": "sleep range",
+      "group": "advanced",
+      "value": "60..3600",
+      "unit": "s",
+      "source": "device 1168 other.sleep24.sleep"
+    },
+    {
+      "name": "deep sleep range",
+      "group": "advanced",
+      "value": "600..3600",
+      "unit": "s",
+      "source": "device 1168 other.sleep24.deep"
+    },
+    {
+      "name": "cmd factory reset",
+      "group": "advanced",
+      "value": 2,
+      "source": "K.FEA_CMD_SET_RESERT"
+    },
+    {
+      "name": "screen size",
+      "group": "screen",
+      "value": "240x135",
+      "source": "device 1168 other.screen.size"
+    },
+    {
+      "name": "screen pixel format",
+      "group": "screen",
+      "value": "RGB565 big-endian, column-major",
+      "source": "ri.cImageDataToScreenData"
+    },
+    {
+      "name": "cmd screen prepare",
+      "group": "screen",
+      "value": 165,
+      "source": "H.FEA_CMD_GETTFTLCDDATA"
+    },
+    {
+      "name": "cmd screen data",
+      "group": "screen",
+      "value": 37,
+      "source": "H.FEA_CMD_SETTFTLCDDATA"
+    },
+    {
+      "name": "cmd screen clock",
+      "group": "screen",
+      "value": 40,
+      "source": "H.FEA_CMD_SET_OLEDCLOCK"
+    },
+    {
+      "name": "cmd screen erase",
+      "group": "screen",
+      "value": 172,
+      "source": "H.FEA_CMD_SET_FLASHCHIPERASSE"
+    },
+    {
+      "name": "screen static layers",
+      "group": "screen",
+      "value": 5,
+      "source": "device 1168 other.screen.layer"
+    },
+    {
+      "name": "gif default frame delay",
+      "group": "screen",
+      "value": 50,
+      "source": "屏幕设置.frameDelay = 50"
+    },
+    {
+      "name": "gif frame delay range",
+      "group": "screen",
+      "value": "0..255",
+      "source": "9a7b8830.js frameDelay input clamps Math.max(0, Math.min(255, value))"
+    },
+    {
+      "name": "gif max frames",
+      "group": "screen",
+      "value": 100,
+      "estimated": true
+    },
+    {
+      "name": "factory reset sequence",
+      "group": "advanced",
+      "value": "send [2] then wait 4000 ms",
+      "source": "K.reset (438d24dc.js) sendMsg(FEA_CMD_SET_RESERT) + vendorSleep(4000)"
+    },
+    {
+      "name": "device match rule",
+      "group": "device",
+      "value": "vid+pid+usage+usage_page+interface_number all equal",
+      "source": "iot_driver.exe sub_5ae910 (src/dj_hid_device/dj_hid/mod.rs)"
+    },
+    {
+      "name": "config interface number",
+      "group": "device",
+      "value": 2,
+      "source": "iot_driver.exe support table 0x8d996c via sub_5366e0; checked in sub_5ae910"
+    },
+    {
+      "name": "dongle product id",
+      "group": "device",
+      "value": "0x4017 (dongle_common, not supported here)",
+      "source": "iot_driver.exe support table 0x8d996c"
+    },
+    {
+      "name": "native send",
+      "group": "transport",
+      "value": "[0x00]+packet, zero padded to report length",
+      "source": "iot_driver.exe sub_5a8a10 -> sub_702c20 -> hid_send_feature_report 0x8b0b60"
+    },
+    {
+      "name": "native read",
+      "group": "transport",
+      "value": 65,
+      "source": "iot_driver.exe sub_5a8cf0 -> sub_702ce0 -> hid_get_feature_report 0x8b00d0",
+      "unit": "bytes (first dropped)"
+    },
+    {
+      "name": "cmd set audio",
+      "group": "live",
+      "value": "0x0D",
+      "source": "iot_driver.exe CMDList 0x8e50b0 parsed by sub_54c520; used by sub_5638f0"
+    },
+    {
+      "name": "cmd set screen colour",
+      "group": "live",
+      "value": "0x0E",
+      "source": "iot_driver.exe CMDList 0x8e50b0 (SET_WINDOS); used by sub_5633b0"
+    },
+    {
+      "name": "effect to live mode",
+      "group": "live",
+      "value": "20 -> music, 21 -> screen, 22 -> music, other -> stop",
+      "source": "iot_driver.exe sub_5640c0, table 0x8e628c = (0,2,1) indexed by effect-0x14"
+    },
+    {
+      "name": "live start",
+      "group": "live",
+      "value": "only when the person presses the start button (original starts by itself)",
+      "source": "app decision (safety; person allowed read-only tests)"
+    },
+    {
+      "name": "music interval",
+      "group": "live",
+      "value": 20,
+      "source": "iot_driver.exe thread sub_4f5330 sleep 20000000 ns",
+      "unit": "ms"
+    },
+    {
+      "name": "music ring length",
+      "group": "live",
+      "value": 2048,
+      "source": "iot_driver.exe sub_5a1d70 (0x800)",
+      "unit": "samples"
+    },
+    {
+      "name": "music fft length",
+      "group": "live",
+      "value": 1024,
+      "source": "iot_driver.exe sub_5b2860 last 0x400 samples",
+      "unit": "samples"
+    },
+    {
+      "name": "music window",
+      "group": "live",
+      "value": "hann 0.5*(1-cos(2*pi*i/N))",
+      "source": "iot_driver.exe sub_6ef790; constants 0x8d0598, 0x8e12a4, 0x94fc6c"
+    },
+    {
+      "name": "music spectrum",
+      "group": "live",
+      "value": "fft magnitude / N (N = 1024 samples), all frequencies",
+      "source": "iot_driver.exe sub_6f1350 called at 0x5b2abe with scaling divide_by_N (vtable 0x8ea794 -> sub_5a3560: value / stats.n, 1.0 if n == 0)"
+    },
+    {
+      "name": "music bands",
+      "group": "live",
+      "value": 32,
+      "source": "iot_driver.exe sub_5b2860 min(len,32); sub_5a1d70 vec of 0x20",
+      "unit": "bars"
+    },
+    {
+      "name": "music gain",
+      "group": "live",
+      "value": 5000,
+      "source": "iot_driver.exe f32 constant 0x8e8cd8"
+    },
+    {
+      "name": "music decay",
+      "group": "live",
+      "value": 0.84,
+      "source": "iot_driver.exe constant 0x8e8cd0; level = max(new, prev*0.84)",
+      "unit": "per step"
+    },
+    {
+      "name": "music byte",
+      "group": "live",
+      "value": "round(level*6/200), >=6 -> 6",
+      "source": "iot_driver.exe constants 0x8e6360 (6), 0x8e6368 (200), 0x8e6340 (255)"
+    },
+    {
+      "name": "audio packet layout",
+      "group": "live",
+      "value": "[0x0D, 7 zero bytes, 32 bars], no checksum",
+      "source": "iot_driver.exe sub_5638f0 branch device+0x26 == 2 (zeros from 0x8e6204); UNCERTAIN for the K86, not tested on the keyboard"
+    },
+    {
+      "name": "audio channel mix",
+      "group": "live",
+      "value": "average of channels",
+      "source": "estimated",
+      "estimated": true
+    },
+    {
+      "name": "screen interval",
+      "group": "live",
+      "value": 30,
+      "source": "iot_driver.exe thread sub_4f5170 sleep 30000000 ns",
+      "unit": "ms"
+    },
+    {
+      "name": "screen retry after error",
+      "group": "live",
+      "value": 300,
+      "source": "iot_driver.exe 0x5af170",
+      "unit": "ms"
+    },
+    {
+      "name": "screen margin",
+      "group": "live",
+      "value": 100,
+      "source": "iot_driver.exe sub_5b01d0: square side min(w,h)-100",
+      "unit": "px"
+    },
+    {
+      "name": "screen colour formula",
+      "group": "live",
+      "value": "mean of 4 pixel lines (diagonal, mirrored diagonal, middle column, middle row), each sum/len clamped 255, final (c1+c2+c3+c4)>>2",
+      "source": "iot_driver.exe sub_5b01d0 (src/dj_screen/mod.rs), clamp 0x8e6318"
+    },
+    {
+      "name": "screen packet layout",
+      "group": "live",
+      "value": "[0x0E, R, G, B, 0...], no checksum",
+      "source": "iot_driver.exe sub_5632c0/sub_5633b0"
+    },
+    {
+      "name": "screen retry give up",
+      "group": "live",
+      "value": 10,
+      "source": "estimated (app choice; original retries forever)",
+      "unit": "failures",
+      "estimated": true
+    },
+    {
+      "name": "bluetooth device list",
+      "group": "bluetooth",
+      "value": "VID 0x3151, usage 0x0202; PID/usage page: 5027/FF55 5004/FF55 4037/FF55 4013/FF55 4012/FF66 402C/FF55 401C/FF55 401D/FF66 401F/FF55 4020/FF66 4023/FF55 4024/FF66 4028/FF55 503C/FF55 5051/FF55",
+      "source": "index.js list `ch` (ble:!0); HID descriptor read from the person's keyboard over Bluetooth"
+    },
+    {
+      "name": "bluetooth report id",
+      "group": "bluetooth",
+      "value": "0x06",
+      "source": "iot_driver.exe sub_558da0 (hid_write 0x702a60)"
+    },
+    {
+      "name": "bluetooth command prefix",
+      "group": "bluetooth",
+      "value": "0x55",
+      "source": "iot_driver.exe sub_55ea30; reply marker in sub_5a0760"
+    },
+    {
+      "name": "bluetooth reply wait",
+      "group": "bluetooth",
+      "value": "50 x 10 ms",
+      "source": "iot_driver.exe sub_559180"
+    },
+    {
+      "name": "bluetooth sleeping marker",
+      "group": "bluetooth",
+      "value": "0x88 (reply byte 1)",
+      "source": "iot_driver.exe sub_55ec90 ('ble is sleeping!'); seen on the real keyboard"
+    },
+    {
+      "name": "bluetooth wake retries",
+      "group": "bluetooth",
+      "value": "15 x 100 ms",
+      "source": "iot_driver.exe sub_55c940 / sub_55b460 (status 0xFB at 0x8e5964)"
+    },
+    {
+      "name": "bluetooth save notice",
+      "group": "bluetooth",
+      "value": "[0x06,'f',0x0F,1,0] saving / [0x06,'f',0x0F,0,0] saved",
+      "source": "iot_driver.exe jump table 0x5a1cec -> 0x5a0e59; measured 60-105 ms / 1.05-1.10 s on the real keyboard"
+    },
+    {
+      "name": "bluetooth wait for saving notice",
+      "group": "bluetooth",
+      "value": "250 ms",
+      "source": "estimated from measurement (notice arrives in 60-105 ms)"
+    },
+    {
+      "name": "bluetooth wait for saved notice",
+      "group": "bluetooth",
+      "value": "3000 ms max",
+      "source": "estimated (measured 1.05-1.10 s)"
+    },
+    {
+      "name": "bluetooth resend when silent",
+      "group": "bluetooth",
+      "value": "4 times",
+      "source": "estimated from measurement on the real keyboard"
+    },
+    {
+      "name": "bluetooth udev rule (Linux)",
+      "group": "bluetooth",
+      "value": "KERNEL==\"hidraw*\", KERNELS==\"0005:3151:*\", MODE=\"0660\", TAG+=\"uaccess\"",
+      "source": "hidraw parent 0005:3151:4012 seen on the person's computer"
+    },
+    {
+      "name": "mcp protocol versions",
+      "group": "mcp",
+      "value": "2025-06-18, 2025-03-26, 2024-11-05 (newline-delimited JSON-RPC 2.0 over stdio)",
+      "source": "Model Context Protocol specification, stdio transport; tested with a JSON-RPC client against the real keyboard"
+    },
+    {
+      "name": "mcp cache max age",
+      "group": "mcp",
+      "value": "30 s",
+      "source": "estimated (to avoid overwriting changes made on the keyboard itself)"
+    },
+    {
+      "name": "mcp timeouts",
+      "group": "mcp",
+      "value": "connect 15 s, write 90 s, read/erase 120 s, screen upload/file 900 s",
+      "source": "estimated (erase waits about 55 s on the keyboard; GIF over Bluetooth is slow)"
+    },
+    {
+      "name": "cross-process device lock",
+      "group": "mcp",
+      "value": "exclusive lock on <temp>/k86-config.lock around every keyboard conversation",
+      "source": "observed on the real keyboard: GUI + MCP server over Bluetooth mixed replies; std File::lock"
+    },
+    {
+      "name": "bluetooth pid seen (second channel)",
+      "group": "bluetooth",
+      "value": "0x4013 (usage page FF55 list entry)",
+      "source": "hidraw 0005:3151:4013 on the person's computer; index.js list `ch`"
+    },
+    {
+      "name": "commands whose reply echoes the command",
+      "group": "protocol",
+      "value": "0x80 0x85 0x87 0x8F 0x91 0x92 0xAD",
+      "source": "read over USB on the real keyboard 2026-12-26"
+    },
+    {
+      "name": "key matrix write applies only to the active profile",
+      "group": "protocol",
+      "value": "main layer write to a non-active profile ignored; Fn layer accepted",
+      "source": "observed on the real keyboard over USB 2026-12-26"
+    }
+  ]
+}
