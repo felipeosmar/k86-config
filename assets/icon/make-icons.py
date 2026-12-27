@@ -6,8 +6,8 @@
 
 Saída, nesta mesma pasta:
   png/<tamanho>.png        16 a 512 px: tema hicolor no Linux; o de 256 px também é o ícone da janela
-  k86-config.ico           ícone do .exe do Windows (16 a 256 px, com 20, 30 e 36 para as escalas
-                           125% e 150%); a janela no Windows usa os quadros dele (main.rs)
+  k86-config.ico           ícone do .exe do Windows (16 a 256 px, com os tamanhos das escalas de
+                           125% a 250%); a janela no Windows usa os quadros dele (main.rs)
 
 Precisa do resvg (cargo install resvg) e do Pillow (pip install pillow).
 Uso: python3 assets/icon/make-icons.py
@@ -28,7 +28,7 @@ FULL = HERE / "k86-config.svg"
 SMALL = HERE / "k86-config-small.svg"
 SMALL_MAX = 36
 PNG_SIZES = [16, 24, 32, 48, 64, 96, 128, 192, 256, 512]
-ICO_SIZES = [16, 20, 24, 30, 32, 36, 40, 48, 64, 96, 256]
+ICO_SIZES = [16, 20, 24, 28, 30, 32, 36, 40, 48, 56, 64, 72, 80, 96, 256]
 
 
 def render(svg: Path, size: int) -> Image.Image:
