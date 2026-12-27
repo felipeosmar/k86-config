@@ -197,8 +197,12 @@ jobs:
           APPDIR="$WORK/AppDir"
           install -Dm755 target/release/k86-config "$APPDIR/usr/bin/k86-config"
           install -Dm644 assets/k86-config.desktop "$APPDIR/usr/share/applications/k86-config.desktop"
-          install -Dm644 assets/k86-config.png "$APPDIR/usr/share/icons/hicolor/256x256/apps/k86-config.png"
-          cp assets/k86-config.desktop assets/k86-config.png "$APPDIR/"
+          for png in assets/icon/png/*.png; do
+            size=$(basename "$png" .png)
+            install -Dm644 "$png" "$APPDIR/usr/share/icons/hicolor/${size}x${size}/apps/k86-config.png"
+          done
+          cp assets/k86-config.desktop "$APPDIR/"
+          cp assets/icon/png/256.png "$APPDIR/k86-config.png"
           ln -s usr/bin/k86-config "$APPDIR/AppRun"
 
           # Sem FUSE no container: o appimagetool se extrai e roda (APPIMAGE_EXTRACT_AND_RUN).
