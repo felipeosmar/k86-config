@@ -42,6 +42,9 @@ fn main() -> eframe::Result<()> {
         .unwrap_or([1360.0, 860.0]);
     let mut viewport = egui::ViewportBuilder::default()
         .with_title("Configurador K86")
+        // Mesmo nome do k86-config.desktop: no Linux (Wayland/X11) o painel acha o ícone por ele.
+        .with_app_id("k86-config")
+        .with_icon(app_icon())
         .with_inner_size(size)
         .with_min_inner_size([1100.0, 680.0]);
     let mut options = eframe::NativeOptions::default();
@@ -76,6 +79,17 @@ fn main() -> eframe::Result<()> {
         options,
         Box::new(move |cc| Ok(Box::new(app::K86App::new(cc, shot, tab, live)))),
     )
+}
+
+/// Ícone da janela (barra de título e de tarefas). No Windows o eframe reduz esta imagem para
+/// 16 e 32 px vezes a escala da tela: o desenho simplificado em 64 px reduz sem borrar.
+/// Nos outros sistemas vai o desenho completo; o ícone do .exe vem do build.rs.
+fn app_icon() -> egui::IconData {
+    #[cfg(target_os = "windows")]
+    let png: &[u8] = include_bytes!("../assets/icon/k86-config-window.png");
+    #[cfg(not(target_os = "windows"))]
+    let png: &[u8] = include_bytes!("../assets/icon/png/256.png");
+    eframe::icon_data::from_png_bytes(png).expect("ícone embutido inválido")
 }
 
 /// Teste só de leitura no teclado real (nada é gravado): mostra o que o app leria.
@@ -121,4 +135,17 @@ fn probe() {
         }
     }
     println!("macros não vazias: {macros}");
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn icones_embutidos_abrem() {
+        let win = eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon/k86-config-window.png")).unwrap();
+        assert_eq!((win.width, win.height), (64, 64));
+        let full = eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon/png/256.png")).unwrap();
+        assert_eq!((full.width, full.height), (256, 256));
+        let icon = super::app_icon();
+        assert_eq!(icon.rgba.len(), (icon.width * icon.height * 4) as usize);
+    }
 }
