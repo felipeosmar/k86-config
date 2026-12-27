@@ -287,6 +287,29 @@ jobs:
           if ($crt) { throw "o .exe ainda depende do runtime do C: $($crt.Matches.Value -join ', ')" }
           Write-Host 'OK: sem VCRUNTIME/MSVCP/UCRT (CRT estático)'
 
+      - name: Conferir o ícone e a versão do .exe
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path 'target\x86_64-pc-windows-msvc\release\k86-config.exe').Path
+          Add-Type -Namespace K86 -Name Win32 -MemberDefinition @'
+          [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+          public static extern IntPtr LoadLibraryExW(string path, IntPtr file, uint flags);
+          [DllImport("kernel32.dll", SetLastError = true)]
+          public static extern IntPtr FindResourceW(IntPtr module, IntPtr name, IntPtr type);
+          [DllImport("kernel32.dll")]
+          public static extern bool FreeLibrary(IntPtr module);
+          '@
+          $h = [K86.Win32]::LoadLibraryExW($exe, [IntPtr]::Zero, 0x2)  # LOAD_LIBRARY_AS_DATAFILE
+          if ($h -eq [IntPtr]::Zero) { throw "LoadLibraryExW falhou (erro $([Runtime.InteropServices.Marshal]::GetLastWin32Error()))" }
+          $group = [K86.Win32]::FindResourceW($h, [IntPtr]1, [IntPtr]14)  # ícone 1, RT_GROUP_ICON
+          [void][K86.Win32]::FreeLibrary($h)
+          if ($group -eq [IntPtr]::Zero) { throw 'o .exe saiu sem ícone (RT_GROUP_ICON 1 não encontrado)' }
+          $info = (Get-Item $exe).VersionInfo
+          $info | Format-List FileDescription, ProductName, ProductVersion, FileVersion, OriginalFilename | Out-String | Write-Host
+          if ($info.FileDescription -ne 'Configurador K86') { throw "FileDescription '$($info.FileDescription)', esperado 'Configurador K86'" }
+          if ($info.ProductVersion -ne $env:VERSION) { throw "ProductVersion '$($info.ProductVersion)', esperado '$env:VERSION'" }
+          Write-Host "OK: ícone e versão $env:VERSION embutidos no .exe"
+
       - name: Testar o .exe (modo MCP, sem abrir janela)
         timeout-minutes: 5
         run: |
