@@ -42,6 +42,9 @@ fn main() -> eframe::Result<()> {
         .unwrap_or([1360.0, 860.0]);
     let mut viewport = egui::ViewportBuilder::default()
         .with_title("Configurador K86")
+        // Mesmo nome do k86-config.desktop: no Linux (Wayland/X11) o painel acha o ícone por ele.
+        .with_app_id("k86-config")
+        .with_icon(app_icon())
         .with_inner_size(size)
         .with_min_inner_size([1100.0, 680.0]);
     let mut options = eframe::NativeOptions::default();
@@ -74,8 +77,65 @@ fn main() -> eframe::Result<()> {
     eframe::run_native(
         "Configurador K86",
         options,
-        Box::new(move |cc| Ok(Box::new(app::K86App::new(cc, shot, tab, live)))),
+        Box::new(move |cc| {
+            #[cfg(target_os = "windows")]
+            icone_do_exe(cc);
+            Ok(Box::new(app::K86App::new(cc, shot, tab, live)))
+        }),
     )
+}
+
+/// Ícone da janela para o eframe: o desenho completo (no Linux o painel usa o .desktop).
+/// No Windows vai vazio quando o .exe tem o ícone embutido: assim o eframe não mexe no ícone
+/// (ele reduziria uma imagem só e borraria o desenho de 16 a 24 px) e quem põe o ícone na janela
+/// é `icone_do_exe`. Num .exe sem o recurso (compilado sem windres) o eframe usa o PNG.
+fn app_icon() -> egui::IconData {
+    #[cfg(target_os = "windows")]
+    if exe_tem_icone() {
+        return egui::IconData::default();
+    }
+    eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon/png/256.png")).expect("ícone embutido inválido")
+}
+
+/// O .exe tem o grupo de ícone 1 que o build.rs embute?
+#[cfg(target_os = "windows")]
+fn exe_tem_icone() -> bool {
+    use windows_sys::Win32::System::LibraryLoader::{FindResourceW, GetModuleHandleW};
+    use windows_sys::Win32::UI::WindowsAndMessaging::RT_GROUP_ICON;
+    // SAFETY: só consulta os recursos do módulo do próprio .exe.
+    unsafe { !FindResourceW(GetModuleHandleW(std::ptr::null()), 1 as windows_sys::core::PCWSTR, RT_GROUP_ICON).is_null() }
+}
+
+/// Põe na janela o ícone 1 do .exe (embutido pelo build.rs) no tamanho exato da escala da tela:
+/// de 16 a 40 px na barra de título e de 32 a 80 px no Alt+Tab e na barra de tarefas (escalas de
+/// 100% a 250%), cada um com o seu quadro desenhado para aquele tamanho.
+/// Sem o recurso o LoadImageW falha e fica o PNG do eframe.
+#[cfg(target_os = "windows")]
+fn icone_do_exe(cc: &eframe::CreationContext<'_>) {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    use windows_sys::Win32::Foundation::HWND;
+    use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+    use windows_sys::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        LoadImageW, SendMessageW, ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_DEFAULTCOLOR, SM_CXICON, SM_CXSMICON, WM_SETICON,
+    };
+
+    let Ok(handle) = cc.window_handle() else { return };
+    let RawWindowHandle::Win32(win) = handle.as_raw() else { return };
+    let hwnd = win.hwnd.get() as HWND;
+    // SAFETY: a janela é do próprio app e está viva; LoadImageW recebe o id 1 (MAKEINTRESOURCE)
+    // do módulo do .exe. Os ícones carregados ficam em uso pela janela até o app fechar.
+    unsafe {
+        let dpi = GetDpiForWindow(hwnd);
+        let exe = GetModuleHandleW(std::ptr::null());
+        for (kind, metric) in [(ICON_SMALL, SM_CXSMICON), (ICON_BIG, SM_CXICON)] {
+            let size = GetSystemMetricsForDpi(metric, dpi);
+            let icon = LoadImageW(exe, 1 as windows_sys::core::PCWSTR, IMAGE_ICON, size, size, LR_DEFAULTCOLOR);
+            if !icon.is_null() {
+                SendMessageW(hwnd, WM_SETICON, kind as usize, icon as isize);
+            }
+        }
+    }
 }
 
 /// Teste só de leitura no teclado real (nada é gravado): mostra o que o app leria.
@@ -121,4 +181,20 @@ fn probe() {
         }
     }
     println!("macros não vazias: {macros}");
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn icone_da_janela() {
+        let icon = super::app_icon();
+        #[cfg(target_os = "windows")]
+        if super::exe_tem_icone() {
+            // Vazio: o eframe não mexe no ícone e a janela usa os quadros do .exe.
+            assert_eq!(icon, egui::IconData::default());
+            return;
+        }
+        assert_eq!((icon.width, icon.height), (256, 256));
+        assert_eq!(icon.rgba.len(), 256 * 256 * 4);
+    }
 }

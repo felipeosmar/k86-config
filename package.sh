@@ -77,21 +77,14 @@ EOF
 else
   echo "==> assembling .deb"
   STAGE="${TMPDIR:-/tmp}/k86-pack-$$"
-  mkdir -p "$STAGE/DEBIAN" "$STAGE/usr/bin" "$STAGE/usr/share/applications" \
-           "$STAGE/usr/share/pixmaps" "$STAGE/lib/udev/rules.d"
+  mkdir -p "$STAGE/DEBIAN" "$STAGE/usr/bin" "$STAGE/lib/udev/rules.d"
   cp target/release/$NAME "$STAGE/usr/bin/$NAME"
   cp assets/70-k86-keyboard.rules "$STAGE/lib/udev/rules.d/70-k86-keyboard.rules"
-  cp ../app/icon.png "$STAGE/usr/share/pixmaps/k86-config.png" 2>/dev/null || true
-  cat > "$STAGE/usr/share/applications/k86-config.desktop" <<'EOF'
-[Desktop Entry]
-Type=Application
-Name=Configurador K86
-Comment=Configure the K86 keyboard (keys, lights, macros, screen)
-Exec=/usr/bin/k86-config
-Icon=k86-config
-Terminal=false
-Categories=Utility;HardwareSettings;
-EOF
+  install -Dm644 assets/k86-config.desktop "$STAGE/usr/share/applications/$NAME.desktop"
+  for png in assets/icon/png/*.png; do
+    size=$(basename "$png" .png)
+    install -Dm644 "$png" "$STAGE/usr/share/icons/hicolor/${size}x${size}/apps/$NAME.png"
+  done
   cat > "$STAGE/DEBIAN/control" <<EOF
 Package: k86-config
 Version: $VERSION

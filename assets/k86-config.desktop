@@ -6,5 +6,6 @@ Comment=Configura luz, teclas, macros e ajustes do teclado K86
 Exec=k86-config
 Icon=k86-config
 Terminal=false
+StartupWMClass=k86-config
 Categories=Settings;HardwareSettings;
 Keywords=keyboard;teclado;RGB;K86;

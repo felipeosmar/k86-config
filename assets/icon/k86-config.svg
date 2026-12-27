@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256">
+  <defs>
+    <!-- corpo -->
+    <linearGradient id="caseTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3B9C89"/>
+      <stop offset="1" stop-color="#2E8A79"/>
+    </linearGradient>
+    <linearGradient id="caseFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#267565"/>
+      <stop offset="1" stop-color="#1D5F53"/>
+    </linearGradient>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="98">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="led" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#74EBD5" stop-opacity="0"/>
+      <stop offset="0.15" stop-color="#74EBD5"/>
+      <stop offset="0.42" stop-color="#7FB2F5"/>
+      <stop offset="0.66" stop-color="#B89BF2"/>
+      <stop offset="0.85" stop-color="#F5A3C7"/>
+      <stop offset="1" stop-color="#F5A3C7" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- teclas -->
+    <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E3F1ED"/>
+    </linearGradient>
+    <linearGradient id="dish" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EEF6F4"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+
+    <!-- tela e knob -->
+    <linearGradient id="sky" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#4A7FC9"/>
+      <stop offset="0.55" stop-color="#8E7CE6"/>
+      <stop offset="1" stop-color="#F29BC6"/>
+    </linearGradient>
+    <radialGradient id="knobTop" cx="0.4" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCE7E4"/>
+    </radialGradient>
+    <radialGradient id="knobCap" cx="0.62" cy="0.7" r="0.8">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EBF2F0"/>
+    </radialGradient>
+    <linearGradient id="knobSide" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B7CAC5"/>
+      <stop offset="1" stop-color="#8CA6A0"/>
+    </linearGradient>
+    <clipPath id="screenClip">
+      <rect x="110" y="54" width="54" height="28" rx="2.5"/>
+    </clipPath>
+
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+    <filter id="glow" x="-10%" y="-200%" width="120%" height="500%">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+
+    <!-- Esc, F1, F2; quatro fileiras escalonadas; navegação e setas em T invertido -->
+    <g id="keys">
+      <rect x="24" y="59" width="18" height="18" rx="4.5"/>
+      <rect x="55" y="59" width="18" height="18" rx="4.5"/>
+      <rect x="81" y="59" width="18" height="18" rx="4.5"/>
+      <rect x="24" y="92" width="18" height="18" rx="4.5"/>
+      <rect x="50" y="92" width="18" height="18" rx="4.5"/>
+      <rect x="76" y="92" width="18" height="18" rx="4.5"/>
+      <rect x="102" y="92" width="18" height="18" rx="4.5"/>
+      <rect x="128" y="92" width="18" height="18" rx="4.5"/>
+      <rect x="24" y="118" width="31" height="18" rx="4.5"/>
+      <rect x="63" y="118" width="18" height="18" rx="4.5"/>
+      <rect x="89" y="118" width="18" height="18" rx="4.5"/>
+      <rect x="115" y="118" width="31" height="18" rx="4.5"/>
+      <rect x="24" y="144" width="44" height="18" rx="4.5"/>
+      <rect x="76" y="144" width="18" height="18" rx="4.5"/>
+      <rect x="102" y="144" width="18" height="18" rx="4.5"/>
+      <rect x="128" y="144" width="18" height="18" rx="4.5"/>
+      <rect x="24" y="170" width="18" height="18" rx="4.5"/>
+      <rect x="50" y="170" width="18" height="18" rx="4.5"/>
+      <rect x="76" y="170" width="70" height="18" rx="4.5"/>
+      <rect x="162" y="118" width="18" height="18" rx="4.5"/>
+      <rect x="188" y="118" width="18" height="18" rx="4.5"/>
+      <rect x="214" y="118" width="18" height="18" rx="4.5"/>
+      <rect x="188" y="144" width="18" height="18" rx="4.5"/>
+      <rect x="162" y="170" width="18" height="18" rx="4.5"/>
+      <rect x="188" y="170" width="18" height="18" rx="4.5"/>
+      <rect x="214" y="170" width="18" height="18" rx="4.5"/>
+    </g>
+    <g id="dishes">
+      <rect x="26.5" y="61" width="13" height="11.5" rx="3"/>
+      <rect x="57.5" y="61" width="13" height="11.5" rx="3"/>
+      <rect x="83.5" y="61" width="13" height="11.5" rx="3"/>
+      <rect x="26.5" y="94" width="13" height="11.5" rx="3"/>
+      <rect x="52.5" y="94" width="13" height="11.5" rx="3"/>
+      <rect x="78.5" y="94" width="13" height="11.5" rx="3"/>
+      <rect x="104.5" y="94" width="13" height="11.5" rx="3"/>
+      <rect x="130.5" y="94" width="13" height="11.5" rx="3"/>
+      <rect x="26.5" y="120" width="26" height="11.5" rx="3"/>
+      <rect x="65.5" y="120" width="13" height="11.5" rx="3"/>
+      <rect x="91.5" y="120" width="13" height="11.5" rx="3"/>
+      <rect x="117.5" y="120" width="26" height="11.5" rx="3"/>
+      <rect x="26.5" y="146" width="39" height="11.5" rx="3"/>
+      <rect x="78.5" y="146" width="13" height="11.5" rx="3"/>
+      <rect x="104.5" y="146" width="13" height="11.5" rx="3"/>
+      <rect x="130.5" y="146" width="13" height="11.5" rx="3"/>
+      <rect x="26.5" y="172" width="13" height="11.5" rx="3"/>
+      <rect x="52.5" y="172" width="13" height="11.5" rx="3"/>
+      <rect x="78.5" y="172" width="65" height="11.5" rx="3"/>
+      <rect x="164.5" y="120" width="13" height="11.5" rx="3"/>
+      <rect x="190.5" y="120" width="13" height="11.5" rx="3"/>
+      <rect x="216.5" y="120" width="13" height="11.5" rx="3"/>
+      <rect x="190.5" y="146" width="13" height="11.5" rx="3"/>
+      <rect x="164.5" y="172" width="13" height="11.5" rx="3"/>
+      <rect x="190.5" y="172" width="13" height="11.5" rx="3"/>
+      <rect x="216.5" y="172" width="13" height="11.5" rx="3"/>
+    </g>
+  </defs>
+
+  <!-- corpo: lateral frontal, tampo, luz na borda e faixa de LED -->
+  <rect x="12" y="38" width="232" height="178" rx="28" fill="url(#caseFront)"/>
+  <rect x="12" y="38" width="232" height="164" rx="28" fill="url(#caseTop)"/>
+  <rect x="15" y="41" width="226" height="158" rx="25" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <rect x="40" y="206.5" width="176" height="5" rx="2.5" fill="url(#led)" opacity="0.9" filter="url(#glow)"/>
+  <rect x="44" y="208" width="168" height="2" rx="1" fill="url(#led)"/>
+
+  <!-- teclas: saia, tampa, concavidade e setas -->
+  <use xlink:href="#keys" y="3" fill="#18594D" fill-opacity="0.5"/>
+  <use xlink:href="#keys" fill="url(#cap)"/>
+  <use xlink:href="#dishes" fill="url(#dish)"/>
+  <g fill="none" stroke="#8FB3AC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M193.8 153.4 L197 150.2 L200.2 153.4"/>
+    <path d="M172.6 174.6 L169.4 177.8 L172.6 181"/>
+    <path d="M193.8 176.2 L197 179.4 L200.2 176.2"/>
+    <path d="M221.4 174.6 L224.6 177.8 L221.4 181"/>
+  </g>
+
+  <!-- tela com uma imagem: céu, sol e montanhas -->
+  <rect x="106" y="50" width="62" height="36" rx="6" fill="#1E2A31"/>
+  <g clip-path="url(#screenClip)">
+    <rect x="110" y="54" width="54" height="28" fill="url(#sky)"/>
+    <circle cx="150" cy="63" r="5.5" fill="#FFE7A3"/>
+    <path d="M110 82 L123 66 L129.5 71.5 L139.5 62 L156.5 82 Z" fill="#6A58C8"/>
+    <path d="M110 82 V78 L119.5 71.5 L126 74.5 L134 70 L148 82 Z" fill="#4B3D9E"/>
+    <path d="M110 54 H134 L123 82 H110 Z" fill="#FFFFFF" opacity="0.12"/>
+  </g>
+
+  <!-- knob: sombra, lateral, tampa, serrilhado, centro e marcador -->
+  <circle cx="204" cy="84" r="28" fill="#0E3D35" opacity="0.35" filter="url(#soft)"/>
+  <circle cx="204" cy="82" r="28" fill="url(#knobSide)"/>
+  <circle cx="204" cy="78" r="28" fill="url(#knobTop)"/>
+  <circle cx="204" cy="78" r="25.4" fill="none" stroke="#A0B6B1" stroke-width="3" stroke-dasharray="1.6 1.6" opacity="0.6"/>
+  <circle cx="204" cy="78" r="21.5" fill="url(#knobCap)"/>
+  <line x1="210.5" y1="66" x2="207.5" y2="72.5" stroke="#2F8C7B" stroke-width="4.2" stroke-linecap="round"/>
+</svg>
