@@ -290,7 +290,7 @@ jobs:
       - name: Conferir o ícone e a versão do .exe
         shell: pwsh
         run: |
-          $exe = (Resolve-Path 'target\x86_64-pc-windows-msvc\release\k86-config.exe').Path
+          $exe = Convert-Path 'target\x86_64-pc-windows-msvc\release\k86-config.exe'
           Add-Type -Namespace K86 -Name Win32 -MemberDefinition @'
           [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
           public static extern IntPtr LoadLibraryExW(string path, IntPtr file, uint flags);

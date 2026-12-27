@@ -5,9 +5,9 @@
   k86-config-small.svg  desenho simplificado, preso à grade de pixels (até 36 px)
 
 Saída, nesta mesma pasta:
-  png/<tamanho>.png        16 a 512 px, para o Linux (tema hicolor) e para a janela
-  k86-config.ico           ícone do .exe do Windows (16 a 256 px, com 20, 30 e 36 para as escalas 125% e 150%)
-  k86-config-window.png    ícone da janela no Windows (64 px, desenho simplificado)
+  png/<tamanho>.png        16 a 512 px: tema hicolor no Linux; o de 256 px também é o ícone da janela
+  k86-config.ico           ícone do .exe do Windows (16 a 256 px, com 20, 30 e 36 para as escalas
+                           125% e 150%); a janela no Windows usa os quadros dele (main.rs)
 
 Precisa do resvg (cargo install resvg) e do Pillow (pip install pillow).
 Uso: python3 assets/icon/make-icons.py
@@ -92,13 +92,16 @@ def main():
     for svg in (FULL, SMALL):
         if not svg.exists():
             sys.exit(f"falta {svg}")
-    (HERE / "png").mkdir(exist_ok=True)
+    out = HERE / "png"
+    out.mkdir(exist_ok=True)
+    # O AppImage e o .deb instalam todo png/*.png: um tamanho que saiu da lista não pode ficar.
+    keep = {f"{size}.png" for size in PNG_SIZES}
+    for old in out.glob("*.png"):
+        if old.name not in keep:
+            old.unlink()
     for size in PNG_SIZES:
-        (HERE / "png" / f"{size}.png").write_bytes(png_bytes(icon_at(size)))
+        (out / f"{size}.png").write_bytes(png_bytes(icon_at(size)))
     (HERE / "k86-config.ico").write_bytes(ico_bytes([icon_at(s) for s in ICO_SIZES]))
-    # No Windows o ícone da janela só aparece pequeno (barra de título e de tarefas):
-    # o desenho simplificado em 64 px dá conta de todos os tamanhos que o Windows pede.
-    (HERE / "k86-config-window.png").write_bytes(png_bytes(render(SMALL, 64)))
     print("ícones gerados em", HERE)
 
 
