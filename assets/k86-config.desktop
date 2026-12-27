@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Configurador K86
+GenericName=Configurador de teclado
+Comment=Configura luz, teclas, macros e ajustes do teclado K86
+Exec=k86-config
+Icon=k86-config
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=keyboard;teclado;RGB;K86;

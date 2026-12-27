@@ -1,0 +1,395 @@
+# Compila o Configurador K86 para Windows (.exe) e Linux (AppImage).
+#
+#   push no branch Dev .................... compila e testa (os arquivos ficam em "Artifacts" da execução)
+#   merge de um PR do Dev para a main ..... compila, testa e publica uma release no GitHub
+#   "Run workflow" na aba Actions ......... na main publica uma release; em outro branch só compila
+#
+# Número da release: o "version" do Cargo.toml. Se essa versão já tiver release, usa a próxima
+# livre (0.1.0 -> 0.1.1) e compila o programa já com esse número.
+name: Build e Release
+
+on:
+  push:
+    branches: [Dev]
+  pull_request:
+    branches: [main]
+    types: [closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Releases (merges do Dev na main) rodam uma de cada vez; um push novo no Dev cancela o build anterior.
+  # PRs que não geram release ficam num grupo só deles, para não cancelar uma release na fila.
+  group: ${{ github.workflow }}-${{ (github.event_name == 'pull_request' && !(github.event.pull_request.merged && github.event.pull_request.head.ref == 'Dev' && github.event.pull_request.head.repo.full_name == github.repository)) && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  version:
+    name: Versão
+    # PR: só quando foi mesclado (merged) a partir do branch Dev deste mesmo repositório.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.merged == true &&
+       github.event.pull_request.head.ref == 'Dev' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      cargo_version: ${{ steps.v.outputs.cargo_version }}
+      label: ${{ steps.v.outputs.label }}
+      tag: ${{ steps.v.outputs.tag }}
+      sha: ${{ steps.v.outputs.sha }}
+      release: ${{ steps.v.outputs.release }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          persist-credentials: false
+
+      - name: Calcular a versão
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          version_gt() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n1)" = "$1" ]; }
+
+          SHA=$(git rev-parse HEAD)
+          CARGO_VERSION=$(sed -n '/^\[package\]/,/^\[/ s/^version *= *"\([^"]*\)".*/\1/p' Cargo.toml | head -n1)
+          if ! [[ "$CARGO_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error file=Cargo.toml::versão '$CARGO_VERSION' inválida no Cargo.toml (use o formato X.Y.Z)"
+            exit 1
+          fi
+
+          RELEASE=false
+          # Comparação exata aqui: nas expressões do GitHub 'Dev' == 'dev'.
+          if [ "$EVENT" = pull_request ] && [ "$HEAD_REF" = Dev ]; then RELEASE=true; fi
+          if [ "$EVENT" = workflow_dispatch ] && [ "$REF" = refs/heads/main ]; then RELEASE=true; fi
+
+          VERSION=$CARGO_VERSION
+          if [ "$RELEASE" = true ]; then
+            LATEST=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --jq '.[].ref' \
+              | sed -n 's#^refs/tags/v\([0-9]\{1,\}\.[0-9]\{1,\}\.[0-9]\{1,\}\)$#\1#p' | sort -V | tail -n1)
+            echo "última release: ${LATEST:-nenhuma}; Cargo.toml: $CARGO_VERSION"
+            # Não publica um commit mais antigo que a última release (ex.: "Re-run" de uma execução velha).
+            if [ -n "$LATEST" ]; then
+              STATUS=$(gh api "repos/$GITHUB_REPOSITORY/compare/v$LATEST...$SHA" --jq .status)
+              if [ "$STATUS" = behind ]; then
+                echo "::error::O commit ${SHA:0:7} é anterior à release v$LATEST; nada foi publicado."
+                exit 1
+              fi
+            fi
+            # A versão do Cargo.toml vale se for maior que a da última release; senão, sobe o último número.
+            if [ -n "$LATEST" ] && ! version_gt "$CARGO_VERSION" "$LATEST"; then
+              IFS=. read -r MAJOR MINOR PATCH <<< "$LATEST"
+              VERSION="$MAJOR.$MINOR.$((PATCH + 1))"
+              echo "::notice::A versão $CARGO_VERSION do Cargo.toml já tem release (a última é v$LATEST), então esta sai como v$VERSION. Para escolher o número, mude 'version' no Cargo.toml do Dev antes do merge."
+            fi
+            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" > /dev/null 2>&1; then
+              echo "::error::A tag v$VERSION já existe no repositório."
+              exit 1
+            fi
+            LABEL=$VERSION
+          else
+            LABEL="$CARGO_VERSION-dev.${SHA:0:7}"
+          fi
+
+          {
+            echo "version=$VERSION"
+            echo "cargo_version=$CARGO_VERSION"
+            echo "label=$LABEL"
+            echo "tag=v$VERSION"
+            echo "sha=$SHA"
+            echo "release=$RELEASE"
+          } >> "$GITHUB_OUTPUT"
+          echo "Versão **$LABEL** · commit \`${SHA:0:7}\` · publica release: **$RELEASE**" >> "$GITHUB_STEP_SUMMARY"
+
+  build-linux:
+    name: Linux x86_64 (AppImage)
+    needs: version
+    runs-on: ubuntu-latest
+    # Compila dentro do Ubuntu 22.04 (glibc 2.35): o AppImage roda no Ubuntu 22.04 ou mais novo,
+    # Debian 12+, Fedora, Arch etc. Compilar direto no ubuntu-latest exigiria uma glibc bem mais nova.
+    container: ubuntu:22.04
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      CRATE_VERSION: ${{ needs.version.outputs.cargo_version }}
+      LABEL: ${{ needs.version.outputs.label }}
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Dependências de compilação
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential pkg-config libasound2-dev libudev-dev \
+            ca-certificates curl file git jq zstd
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+          persist-credentials: false
+
+      - name: Rust (stable)
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          curl --proto '=https' --tlsv1.2 -sSf --retry 5 https://sh.rustup.rs \
+            | sh -s -- -y --profile minimal --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Cache do Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Aplicar a versão da release
+        if: env.VERSION != env.CRATE_VERSION
+        run: |
+          sed -i '/^\[package\]/,/^\[/ s/^version *= *"[^"]*"/version = "'"$VERSION"'"/' Cargo.toml
+          sed -i '/^name = "k86-config"/{n;s/^version = "[^"]*"/version = "'"$VERSION"'"/}' Cargo.lock
+          git diff
+          grep -q "^version = \"$VERSION\"" Cargo.toml
+
+      - name: Compilar
+        run: cargo build --release --locked
+
+      - name: Testes
+        run: cargo test --release --locked
+
+      - name: Conferir a glibc mínima (até 2.35)
+        run: |
+          MAX=$(objdump -T target/release/k86-config | grep -o 'GLIBC_[0-9][0-9.]*' | sort -uV | tail -n1)
+          echo "maior versão da glibc usada: $MAX"
+          if [ "$(printf '%s\n' "$MAX" GLIBC_2.35 | sort -V | tail -n1)" != GLIBC_2.35 ]; then
+            echo "::error::o programa precisa de $MAX (o máximo permitido é GLIBC_2.35)"
+            exit 1
+          fi
+
+      - name: Montar o AppImage
+        env:
+          APPIMAGETOOL_URL: https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          APPIMAGETOOL_SHA256: ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+          RUNTIME_URL: https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
+          RUNTIME_SHA256: 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
+        run: |
+          WORK="$RUNNER_TEMP/appimage"
+          rm -rf "$WORK" dist
+          mkdir -p "$WORK/tools" dist
+          curl -fsSL --retry 5 --retry-connrefused -o "$WORK/tools/appimagetool" "$APPIMAGETOOL_URL"
+          curl -fsSL --retry 5 --retry-connrefused -o "$WORK/tools/runtime-x86_64" "$RUNTIME_URL"
+          printf '%s  %s\n' \
+            "$APPIMAGETOOL_SHA256" "$WORK/tools/appimagetool" \
+            "$RUNTIME_SHA256" "$WORK/tools/runtime-x86_64" | sha256sum -c -
+          chmod +x "$WORK/tools/appimagetool"
+
+          APPDIR="$WORK/AppDir"
+          install -Dm755 target/release/k86-config "$APPDIR/usr/bin/k86-config"
+          install -Dm644 assets/k86-config.desktop "$APPDIR/usr/share/applications/k86-config.desktop"
+          install -Dm644 assets/k86-config.png "$APPDIR/usr/share/icons/hicolor/256x256/apps/k86-config.png"
+          cp assets/k86-config.desktop assets/k86-config.png "$APPDIR/"
+          ln -s usr/bin/k86-config "$APPDIR/AppRun"
+
+          # Sem FUSE no container: o appimagetool se extrai e roda (APPIMAGE_EXTRACT_AND_RUN).
+          OUT="dist/k86-config-$LABEL-x86_64.AppImage"
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 VERSION="$LABEL" \
+            "$WORK/tools/appimagetool" --no-appstream --runtime-file "$WORK/tools/runtime-x86_64" "$APPDIR" "$OUT"
+          file "$OUT"
+
+          # O AppImage não instala a regra do udev: ela vai como arquivo separado na release.
+          cp assets/70-k86-keyboard.rules dist/
+          ls -l dist
+
+      - name: Testar o AppImage (modo MCP, sem abrir janela)
+        timeout-minutes: 5
+        run: |
+          REQ='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{}}}'
+          GOT=$(printf '%s\n' "$REQ" | APPIMAGE_EXTRACT_AND_RUN=1 "./dist/k86-config-$LABEL-x86_64.AppImage" --mcp \
+            | jq -r 'select(.id == 1) | .result.serverInfo.version')
+          echo "versão informada pelo programa: $GOT"
+          test "$GOT" = "$VERSION"
+
+      - name: Guardar os arquivos
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-x86_64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  build-windows:
+    name: Windows x64 (exe)
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      CRATE_VERSION: ${{ needs.version.outputs.cargo_version }}
+      LABEL: ${{ needs.version.outputs.label }}
+      # CRT estático: o .exe não depende do Visual C++ Redistributable.
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+          persist-credentials: false
+
+      - name: Rust (stable)
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+          rustc -V
+
+      - name: Cache do Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Aplicar a versão da release
+        if: env.VERSION != env.CRATE_VERSION
+        run: |
+          sed -i '/^\[package\]/,/^\[/ s/^version *= *"[^"]*"/version = "'"$VERSION"'"/' Cargo.toml
+          sed -i '/^name = "k86-config"/{n;s/^version = "[^"]*"/version = "'"$VERSION"'"/}' Cargo.lock
+          git diff
+          grep -q "^version = \"$VERSION\"" Cargo.toml
+
+      - name: Compilar
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc
+
+      - name: Testes
+        run: cargo test --release --locked --target x86_64-pc-windows-msvc
+
+      - name: Conferir que o .exe não depende do Visual C++
+        shell: pwsh
+        run: |
+          $exe = 'target\x86_64-pc-windows-msvc\release\k86-config.exe'
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $dumpbin = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe' | Select-Object -First 1
+          if (-not $dumpbin) { throw 'dumpbin.exe não encontrado' }
+          $deps = & $dumpbin /nologo /dependents $exe
+          if ($LASTEXITCODE -ne 0) { throw "dumpbin falhou (código $LASTEXITCODE)" }
+          $deps | Write-Host
+          $crt = $deps | Select-String -Pattern '(vcruntime\w*|msvcp\w*|ucrtbase\w*|api-ms-win-crt-[\w-]+)\.dll'
+          if ($crt) { throw "o .exe ainda depende do runtime do C: $($crt.Matches.Value -join ', ')" }
+          Write-Host 'OK: sem VCRUNTIME/MSVCP/UCRT (CRT estático)'
+
+      - name: Testar o .exe (modo MCP, sem abrir janela)
+        timeout-minutes: 5
+        run: |
+          REQ='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{}}}'
+          GOT=$(printf '%s\n' "$REQ" | target/x86_64-pc-windows-msvc/release/k86-config.exe --mcp \
+            | jq -r 'select(.id == 1) | .result.serverInfo.version' | tr -d '\r')
+          echo "versão informada pelo programa: $GOT"
+          test "$GOT" = "$VERSION"
+
+      - name: Empacotar (.exe e .zip)
+        run: |
+          NAME="k86-config-$LABEL-windows-x64"
+          EXE=target/x86_64-pc-windows-msvc/release/k86-config.exe
+          rm -rf dist stage
+          mkdir -p dist "stage/$NAME"
+          cp "$EXE" "dist/$NAME.exe"
+          cp "$EXE" "stage/$NAME/k86-config.exe"
+          # LEIA-ME em UTF-8 com BOM e quebras de linha do Windows, para os acentos aparecerem no Bloco de Notas.
+          {
+            printf '\xEF\xBB\xBF'
+            sed 's/$/\r/' <<EOF
+          Configurador K86 $LABEL - Windows 10 e 11 (64 bits)
+          $GITHUB_SERVER_URL/$GITHUB_REPOSITORY
+
+          Como usar
+          1. Extraia esta pasta em qualquer lugar (por exemplo C:\k86-config).
+          2. Dê dois cliques em k86-config.exe. Não precisa instalar nada: o programa
+             é um arquivo só e não depende de outros arquivos.
+          3. Ligue o teclado pelo cabo USB, ou pareie pelo Bluetooth do Windows e
+             conecte dentro do programa (aba "Dispositivo"). Não precisa de driver.
+
+          Aviso do Windows (SmartScreen)
+          O programa não tem assinatura digital. Se aparecer "O Windows protegeu o
+          computador", clique em "Mais informações" e depois em "Executar assim mesmo".
+          EOF
+          } > "stage/$NAME/LEIA-ME.txt"
+          (cd stage && 7z a -tzip -mx=9 "../dist/$NAME.zip" "$NAME" > /dev/null)
+          ls -l dist
+
+      - name: Guardar os arquivos
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-x64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publicar a release
+    needs: [version, build-linux, build-windows]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.version.outputs.tag }}
+      VERSION: ${{ needs.version.outputs.version }}
+      SHA: ${{ needs.version.outputs.sha }}
+    steps:
+      - name: Baixar os arquivos compilados
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Criar a release
+        run: |
+          NOTES="$RUNNER_TEMP/notas.md"
+          cat > "$NOTES" <<'EOF'
+          ## Downloads
+
+          | Sistema | Arquivo |
+          |---|---|
+          | Windows 10/11 (64 bits) | `k86-config-@VERSION@-windows-x64.exe` (ou o `.zip`, com instruções) |
+          | Linux (64 bits) | `k86-config-@VERSION@-x86_64.AppImage` |
+
+          ### Windows
+          Baixe o `.exe` e dê dois cliques. Não precisa instalar nada nem driver.
+          O programa não tem assinatura digital: se o Windows avisar, clique em **Mais informações** e depois em **Executar assim mesmo**.
+
+          ### Linux
+          ```bash
+          chmod +x k86-config-@VERSION@-x86_64.AppImage
+          ./k86-config-@VERSION@-x86_64.AppImage
+          ```
+          Uma vez só, para o Linux deixar o programa falar com o teclado, baixe `70-k86-keyboard.rules` e rode:
+          ```bash
+          sudo cp 70-k86-keyboard.rules /etc/udev/rules.d/
+          sudo udevadm control --reload && sudo udevadm trigger
+          ```
+          Depois desconecte e reconecte o teclado. Se o AppImage não abrir por falta de FUSE, rode com `--appimage-extract-and-run`.
+
+          Para conferir os downloads: `sha256sum -c --ignore-missing SHA256SUMS.txt`.
+
+          EOF
+          sed -i "s/@VERSION@/$VERSION/g" "$NOTES"
+
+          cd dist
+          sha256sum -- * > SHA256SUMS.txt
+          ls -l
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$SHA" \
+            --title "Configurador K86 $TAG" \
+            --notes-file "$NOTES" \
+            --generate-notes \
+            -- *
+          echo "Release publicada: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
